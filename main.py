@@ -19,14 +19,14 @@ seed_index = 0
 def objective(trial):
 
     # Parameters
-    survival_weight = trial.suggest_float("survival_weight", 0.75, 3, log=True)
+    survival_weight = trial.suggest_float("survival_weight", 2.5, 3, log=True)
     quadratic_weight = trial.suggest_float("quadratic_weight", 10, 15, log=True)
-    loss_weight = trial.suggest_float("loss_weight", 20, 45, log=True)
+    loss_weight = trial.suggest_float("loss_weight", 30, 35, log=True)
     
     
     lr = trial.suggest_float("lr_start", 1e-4, 1e-3, log=True)
-    epsilon_reduciton = trial.suggest_float("epsilon_reduciton", 0.000005, 0.00005, log=True)
-    epsilon_min = trial.suggest_float("epsilon_min", 0.01, 0.05, log=True)
+    epsilon_reduciton = trial.suggest_float("epsilon_reduciton", 0.00001, 0.00005, log=True)
+    epsilon_min = trial.suggest_float("epsilon_min", 0.03, 0.05, log=True)
     
     # batch_size = trial.suggest_categorical("batch_size", [128, 256])
     batch_size = 128
@@ -84,19 +84,19 @@ def objective(trial):
 
 
 # study = optuna.create_study(direction="maximize")
-# study.optimize(objective, n_trials=20)
+# study.optimize(objective, n_trials=10)
 
 train(
-    seed=22,
+    seed=44,
     run_=run,
-    lr_start=0.00005, 
+    lr_start=0.003, 
     batch_size=128, 
     buffer_capacity=250_000,
     train_until=500_000,
-    survival_weight=0.8685837453230001,
-    quadratic_weight=12,
+    survival_weight=1.3685837453230001,
+    quadratic_weight=10,
     loss_weight=-30,
-    epsilon_reduction = 0.000005,
-    epsilon_min = 0.022958112603046425,
+    epsilon_reduction = 0.00005,
+    epsilon_min = 0.032958112603046425,
     watch=True
     )

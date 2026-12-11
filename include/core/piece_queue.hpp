@@ -23,7 +23,7 @@ private:
   int seed;
 
 public:
-  PieceQueue(int seed) : gen(1) {};
+  PieceQueue(int seed) : gen(seed) {};
   ~PieceQueue();
 
   size_t getQueueSize() const;

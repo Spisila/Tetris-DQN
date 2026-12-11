@@ -14,7 +14,7 @@ class Config:
   loss_weight = float(-30)
 
   # rede
-  num_neurons: int = 128
+  num_neurons: int = 256
   set_target_in_actions: int = 500
 
   # exploração
@@ -22,7 +22,7 @@ class Config:
   epsilon_reduction: float = 0.00005
 
   # otimização
-  gamma: float = 0.99
+  gamma: float = 0.999
   lr_start: float = 1e-3
   lr_min: float = 1e-5
   lr_decay_steps: int = 300_000

@@ -12,8 +12,6 @@ size_t PieceQueue::getQueueSize() const
     return queue_size;
 }
 
-// ! MULTIGAME RECIEVES SEED, PASSES IT TO EACH RLENV, PASSES IT TO EACH GAME, PASSES IT TO EACH QUEUE
-
 const std::array<int, queue_size> PieceQueue::getPieceQueue() const
 {
     std::array<int, queue_size> int_queue{};

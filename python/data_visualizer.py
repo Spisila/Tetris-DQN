@@ -9,7 +9,7 @@ import seaborn as sns
 
 # csv_files = list(parent_directory.glob(f"**/{file_name}"))
 
-dir_path = Path("logs/2026-10-20_20-12-57")
+dir_path = Path("logs/neuron_comp")
 
 # Find only .csv files in the main folder
 csv_files = [item for item in dir_path.glob('*.csv') if item.is_file()]
@@ -43,13 +43,15 @@ if data_frames :
     combined["triple_clears"] * 3 + \
     combined["tetris_clears"] * 4 
 
+  combined["total_lines_smooth"] = combined["total_lines"].rolling(window=50, center=True).mean()
+
   combined["lines_per_piece"] = combined["total_lines"].diff() / combined["pieces_placed"].diff()
 
   combined["smooth_lines_per_piece"] = combined["lines_per_piece"].rolling(window=25, center=True).mean()
 
   sns.lineplot(data=combined, 
                x="steps", 
-               y="smooth_lines_per_piece", 
+               y="total_lines_smooth", 
                hue="Test"
               )
   
