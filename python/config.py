@@ -37,10 +37,15 @@ class Config:
   post_training_threshold: int = 10_000
   post_training_log_max = 250
   tag: str = ""
+  hpo: bool = False
+  hpo_trials: int = 10
 
 def from_cli() -> Config:
   parser = argparse.ArgumentParser()
   for f in fields(Config):
     t = (lambda s: s.lower() in ("1", "true", "yes")) if f.type is bool else f.type
     parser.add_argument(f"--{f.name}", type=t, default=f.default)
-  return Config(**vars(parser.parse_args()))
+  args = parser.parse_args()
+  if args.hpo_trials < 1:
+    parser.error("--hpo_trials must be a positive integer")
+  return Config(**vars(args))

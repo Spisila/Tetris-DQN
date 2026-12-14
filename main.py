@@ -25,7 +25,7 @@ def objective(trial):
     
     
     lr = trial.suggest_float("lr_start", 1e-4, 1e-3, log=True)
-    epsilon_reduciton = trial.suggest_float("epsilon_reduciton", 0.00001, 0.00005, log=True)
+    epsilon_reduction = trial.suggest_float("epsilon_reduction", 0.00001, 0.00005, log=True)
     epsilon_min = trial.suggest_float("epsilon_min", 0.03, 0.05, log=True)
     
     # batch_size = trial.suggest_categorical("batch_size", [128, 256])
@@ -50,7 +50,7 @@ def objective(trial):
             survival_weight=survival_weight,
             quadratic_weight=quadratic_weight,
             loss_weight=-loss_weight,
-            epsilon_reduction = epsilon_reduciton,
+            epsilon_reduction=epsilon_reduction,
             epsilon_min = epsilon_min
             )
         
@@ -83,20 +83,24 @@ def objective(trial):
     
 
 
-# study = optuna.create_study(direction="maximize")
-# study.optimize(objective, n_trials=10)
-
-train(
-    seed=44,
-    run_=run,
-    lr_start=0.003, 
-    batch_size=128, 
-    buffer_capacity=250_000,
-    train_until=500_000,
-    survival_weight=1.3685837453230001,
-    quadratic_weight=10,
-    loss_weight=-30,
-    epsilon_reduction = 0.00005,
-    epsilon_min = 0.032958112603046425,
-    watch=True
+if config.hpo:
+    study = optuna.create_study(direction="maximize")
+    study.optimize(objective, n_trials=config.hpo_trials)
+    print(f"Best trial: {study.best_trial.number}")
+    print(f"Best reward: {study.best_value}")
+    print(f"Best parameters: {study.best_params}")
+else:
+    train(
+        seed=44,
+        run_=run,
+        lr_start=0.003,
+        batch_size=128,
+        buffer_capacity=250_000,
+        train_until=500_000,
+        survival_weight=1.3685837453230001,
+        quadratic_weight=10,
+        loss_weight=-30,
+        epsilon_reduction=0.00005,
+        epsilon_min=0.032958112603046425,
+        watch=False
     )

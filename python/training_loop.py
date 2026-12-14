@@ -247,7 +247,7 @@ def train(
 
         state = next_state
 
-        epsilon_greedy.reduce_epsilon(config.epsilon_reduction)
+        epsilon_greedy.reduce_epsilon(epsilon_reduction)
 
         for game in games_to_reset :
             games.resetThis(game)

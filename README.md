@@ -142,6 +142,19 @@ Run the GoogleTest executable:
 bash
 ./build/bin/Release/GEORGE_TESTS.exe
 
+Alternatively, run a mode from the repository root using Git Bash:
+
+```bash
+bash run.sh help
+bash run.sh train
+bash run.sh hpo --hpo_trials 10
+bash run.sh test
+bash run.sh game
+```
+
+Training and HPO accept the configuration options described by `bash run.sh help`.
+HPO runs three seeds per trial, with 500,000 steps per seed.
+
 Directory Structure
 text
 GEORGE/
