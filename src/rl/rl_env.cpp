@@ -147,8 +147,6 @@ py::array_t<float> RLEnv::getGameState()
   6: = current piece and piece queue
   */
 
-  std::array<float, STATE_SIZE> state = {};
-
   int state_index = 0;
 
   float eroded_cells = static_cast<float>(game_env.getLastErodedPieceCells());

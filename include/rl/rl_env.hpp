@@ -31,6 +31,7 @@ private:
   float quadratic_weight = 10.0f;
   float loss_weight = -20.0f;
 
+  std::array<float, STATE_SIZE> state = {};
   
 public:
   RLEnv(int _id, float survival_weight, float quadratic_weight, float loss_weight, int seed);
