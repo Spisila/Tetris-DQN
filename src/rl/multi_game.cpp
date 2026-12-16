@@ -28,8 +28,8 @@ MultiGame::MultiGame(
   }
 
   unsigned int num_cores = std::thread::hardware_concurrency();
+  
   size_t active_threads = std::min(static_cast<size_t>(num_cores), GAME_AMOUNT);
-  // TODO: Fix completely unnecessary division into spans, every core should only get a single game
   size_t segment_size = GAME_AMOUNT / num_cores;
 
   std::span<RLEnv> game_view{games};

@@ -36,7 +36,9 @@ std::array<int, BOARD_SIZE_X> Board::getBoardHeight() const
         {
             if (isCellFilled(x, y))
             {
-                heights.at(x)++;
+                // heights.at(x)++;
+                heights.at(x) = BOARD_SIZE_Y - y;
+                break;
             }
         }
     }

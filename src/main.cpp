@@ -63,6 +63,12 @@ int main()
     if (IsKeyPressed(KEY_SPACE))
     {
       main_game.hardDrop();
+
+      for (int h : main_game.getBoard().getBoardHeight())
+      {
+        std::cout << h << ", ";
+      }
+      std::cout << " " << std::endl;
     }
 
     int cleared_lines = main_game.getBoard().clearLines();
