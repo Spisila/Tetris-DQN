@@ -18,6 +18,7 @@ MultiGame::MultiGame(
 {
 
   GAME_AMOUNT = parallel_game_count;
+  
   look_ahead_cache.resize(GAME_AMOUNT);
 
   running = true;
@@ -28,7 +29,7 @@ MultiGame::MultiGame(
   }
 
   unsigned int num_cores = std::thread::hardware_concurrency();
-  
+
   size_t active_threads = std::min(static_cast<size_t>(num_cores), GAME_AMOUNT);
   size_t segment_size = GAME_AMOUNT / num_cores;
 
@@ -68,6 +69,10 @@ MultiGame::~MultiGame()
 std::size_t MultiGame::getThreadCount()
 {
   auto cores = std::thread::hardware_concurrency();
+  if (cores == 0)
+  {
+    throw std::runtime_error("Number of cores is 0");
+  }
   return (cores == 0 ? 1 : cores) + 1;
 }
 
