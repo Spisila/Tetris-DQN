@@ -29,6 +29,8 @@ public:
 
   // Getters
 
+  //TODO: use "using" to improve code legebility
+
   std::array<std::array<CellState, BOARD_SIZE_Y>, BOARD_SIZE_X> getBoardCells() const;
 
   std::array<int, BOARD_SIZE_X> getBoardHeight() const;

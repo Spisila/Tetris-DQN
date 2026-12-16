@@ -141,7 +141,7 @@ TEST_F(BoardTests, checkCollisions_validPositions)
         b.getBoardCells()[pos.x][pos.y] = CellState::EMPTY;
     }
 
-    EXPECT_FALSE(b.checkOutOfLateralBounds(in_bounds_pos));
+    EXPECT_FALSE(b.checkCollisions(in_bounds_pos));
 }
 
 TEST_F(BoardTests, checkCollisions_invalidPositions)
@@ -155,7 +155,7 @@ TEST_F(BoardTests, checkCollisions_invalidPositions)
 
     b.getBoardCells()[in_bounds_pos[0].x][in_bounds_pos[0].y] = CellState::FILLED_I;
 
-    EXPECT_FALSE(b.checkOutOfLateralBounds(in_bounds_pos));
+    EXPECT_FALSE(b.checkCollisions(in_bounds_pos));
 }
 
 TEST_F(BoardTests, chechTouchedFloor_validPositions)

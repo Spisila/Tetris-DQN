@@ -79,6 +79,8 @@ pybind11_add_module(Tetris_AGENT
     src/rl/multi_game.cpp
     ${CORE_SOURCES}
     src/bindings.cpp
+    src/rl/random_agent.cpp
+    include/rl/random_agent.hpp
 )
 
 target_link_libraries(Tetris_AGENT PRIVATE raylib)
