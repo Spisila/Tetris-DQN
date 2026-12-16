@@ -23,16 +23,12 @@ def objective(trial):
     quadratic_weight = trial.suggest_float("quadratic_weight", 10, 15, log=True)
     loss_weight = trial.suggest_float("loss_weight", 30, 35, log=True)
     
-    
     lr = trial.suggest_float("lr_start", 1e-4, 1e-3, log=True)
     epsilon_reduction = trial.suggest_float("epsilon_reduction", 0.00001, 0.00005, log=True)
     epsilon_min = trial.suggest_float("epsilon_min", 0.03, 0.05, log=True)
     
-    # batch_size = trial.suggest_categorical("batch_size", [128, 256])
     batch_size = 128
-    # buffer_capacity = trial.suggest_categorical("buffer_capacity", [250_000, 500_000])
     buffer_capacity = 250_000
-    # train_until = trial.suggest_categorical("train_until", [150_000, 250_000, 500_000])
     train_until = 500_000
 
     trials_in_seeds = []
@@ -61,8 +57,6 @@ def objective(trial):
 
 
     run_dir = f"logs/{training_folder}" 
-
-    # csv_path = os.path.join(run_dir, f"{run.log_count}_training_metrics.csv")
     
     trials = [
     os.path.join(run_dir, f"{num}_training_metrics.csv") for num in trials_in_seeds
@@ -81,8 +75,6 @@ def objective(trial):
     return final_score
     
     
-
-
 if config.hpo:
     study = optuna.create_study(direction="maximize")
     study.optimize(objective, n_trials=config.hpo_trials)
@@ -91,16 +83,16 @@ if config.hpo:
     print(f"Best parameters: {study.best_params}")
 else:
     train(
-        seed=44,
+        seed=config.seed,
         run_=run,
-        lr_start=0.003,
-        batch_size=128,
-        buffer_capacity=250_000,
-        train_until=500_000,
-        survival_weight=1.3685837453230001,
-        quadratic_weight=10,
-        loss_weight=-30,
-        epsilon_reduction=0.00005,
-        epsilon_min=0.032958112603046425,
-        watch=False
+        lr_start=config.lr_start,
+        batch_size=config.batch_size,
+        buffer_capacity=config.buffer_capacity,
+        train_until=config.train_until,
+        survival_weight=config.survival_weight,
+        quadratic_weight=config.quadratic_weight,
+        loss_weight=config.loss_weight,
+        epsilon_reduction=config.epsilon_reduction,
+        epsilon_min=config.epsilon_min,
+        watch=config.watch_training
     )

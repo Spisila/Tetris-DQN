@@ -35,30 +35,37 @@ Train and HPO options (use --name value; boolean values are true or false):
   --num_games INT                  Parallel game environments (default: 8).
   --action_space_size INT          Number of available actions (default: 40).
   --input_dimensions INT           State-vector size (default: 67).
+  --seed INT                       Random seed for baseline training (default: 44).
+  --train_until INT                Training steps before evaluation (default: 500000).
+  --survival_weight FLOAT          Reward for each survived step (default: 1.36858).
+  --quadratic_weight FLOAT         Reward multiplier for multi-line clears (default: 10).
+  --loss_weight FLOAT              Game-over reward/penalty (default: -30).
   --num_neurons INT                Hidden-layer width (default: 256).
   --set_target_in_actions INT      Target-network update interval (default: 500).
   --gamma FLOAT                    Discount factor (default: 0.999).
-  --lr_start FLOAT                 Starting learning rate (default: 0.001).
+  --lr_start FLOAT                 Starting learning rate (default: 0.003).
   --lr_min FLOAT                   Learning-rate floor (default: 0.00001).
   --lr_decay_steps INT             Learning-rate decay interval (default: 300000).
-  --epsilon_min FLOAT              Minimum exploration rate (default: 0.05).
+  --epsilon_min FLOAT              Minimum exploration rate (default: 0.0329581).
   --epsilon_reduction FLOAT        Exploration reduction per step (default: 0.00005).
-  --batch_size INT                 Replay batch size (default: 256).
+  --batch_size INT                 Replay batch size (default: 128).
   --buffer_capacity INT            Replay-buffer capacity (default: 250000).
   --train_start INT                Replay size before learning starts (default: 10000).
   --log_every INT                  CSV logging interval (default: 500).
-  --watch_training BOOL            Currently forced off by main.py.
+  --post_training_log_max INT      Samples used to score HPO trials (default: 250).
+  --watch_training BOOL            Show the game window during baseline training (default: false).
   --watch_post_training BOOL       Reserved; not currently used by the entry point.
   --post_training_threshold INT    Reserved; not currently used by the entry point.
-  --hpo BOOL                       Internal mode selector; prefer the hpo command.
+  --hpo BOOL                       Internal mode selector; use the hpo command.
   --hpo_trials INT                 Number of Optuna trials for hpo (default: 10).
 
-The current baseline train call in main.py fixes its learning rate, epsilon settings,
-batch size, buffer capacity, training length, reward weights, and disables watching.
-These preset values override corresponding config values in baseline mode. HPO runs
-3 seeds per trial, 500000 steps per seed, and tunes reward weights, learning rate,
-and epsilon settings. HPO always uses batch size 128 and buffer capacity 250000.
---watch_training is disabled by the baseline entry point and ignored by HPO.
+These options apply to baseline training unless noted. HPO tunes reward weights,
+learning rate, and epsilon settings; it uses seeds 45, 99, and 150, 500000 steps
+per seed, batch size 128, and buffer capacity 250000. HPO ignores the CLI values
+for --seed, --train_until, --survival_weight, --quadratic_weight, --loss_weight,
+--lr_start, --epsilon_min, --epsilon_reduction, --batch_size, --buffer_capacity,
+and --watch_training. Other shared model, environment, logging, and scoring options
+are used by HPO as well.
 
 Shared environment variables:
   BUILD_DIR     CMake build directory (default: ./build).
