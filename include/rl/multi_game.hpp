@@ -74,5 +74,6 @@ public:
 
   void initGraphics();
   void render(std::string &generation_counter);
+  bool windowShouldClose() const;
   void closeGraphics();
 };

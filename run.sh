@@ -20,6 +20,8 @@ Usage: ${0##*/} <command> [options]
 Commands:
   train [OPTIONS]  Build the Python extension and start baseline training.
   hpo [OPTIONS]    Run Optuna hyperparameter optimization.
+  watch LOG_DIR [--model FILE]
+                   Build the Python extension and watch a saved model play.
   test             Build and run the C++ test suite (no command options).
   game             Build and launch the standalone game (no command options).
   help             Show this help message.
@@ -27,6 +29,8 @@ Commands:
 Examples:
   bash ${0##*/} train --tag experiment
   bash ${0##*/} hpo --hpo_trials 10 --tag tuning
+  bash ${0##*/} watch logs/2026-12-25_14-09-39
+  bash ${0##*/} watch logs/2026-12-25_14-09-39 --model 0_model.pth
   bash ${0##*/} test
   bash ${0##*/} game
 
@@ -145,6 +149,21 @@ case "$1" in
         require_python
         run_training --hpo true "${@:2}"
         ;;
+    watch)
+        if [[ $# -lt 2 ]]; then
+            printf 'Error: watch requires a log directory.\n' >&2
+            usage >&2
+            exit 2
+        fi
+        prepare_python_runtime
+        build_target Tetris_AGENT
+        export TETRIS_AGENT_DIR="$ROOT_DIR/$BUILD_CONFIG"
+        if [[ ! -d "$TETRIS_AGENT_DIR" ]]; then
+            export TETRIS_AGENT_DIR="$ROOT_DIR"
+        fi
+        cd "$ROOT_DIR"
+        "$PYTHON" "$ROOT_DIR/python/watch_model.py" "${@:2}"
+        ;;
     test)
         if [[ $# -gt 1 ]]; then
             printf 'Error: test does not accept command options.\n' >&2
@@ -154,6 +173,7 @@ case "$1" in
         prepare_python_runtime
         build_target GEORGE_TESTS
         ctest --test-dir "$BUILD_DIR" -C "$BUILD_CONFIG" --output-on-failure
+        "$PYTHON" -m unittest discover -s "$ROOT_DIR/tests" -p "test_*.py"
         ;;
     game)
         if [[ $# -gt 1 ]]; then

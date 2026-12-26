@@ -90,6 +90,7 @@ PYBIND11_MODULE(Tetris_AGENT, m)
 
         .def("initGraphics", &MultiGame::initGraphics, "Initializes window")
         .def("render", &MultiGame::render, "Renders the board")
+        .def("windowShouldClose", &MultiGame::windowShouldClose, "Checks whether the window should close")
         .def("closeGraphics", &MultiGame::closeGraphics, "Closes window")
 
         .def("stepAll", &MultiGame::stepAll, "Runs a step on all the enviroments")

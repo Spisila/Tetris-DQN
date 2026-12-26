@@ -230,6 +230,11 @@ void MultiGame::render(std::string &generation_counter)
   renderer.drawLoop();
 }
 
+bool MultiGame::windowShouldClose() const
+{
+  return renderer.windowShouldClose();
+}
+
 void MultiGame::closeGraphics()
 {
   renderer.closeWindow();

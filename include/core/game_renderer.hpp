@@ -87,6 +87,8 @@ public:
 
   void drawLoop();
 
+  bool windowShouldClose() const;
+
   void drawClearCounts();
 
   void drawScoreText();

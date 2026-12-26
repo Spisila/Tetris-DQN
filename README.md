@@ -152,10 +152,21 @@ bash run.sh test
 bash run.sh game
 ```
 
-Training and HPO accept the configuration options described by `bash run.sh help`.
+`bash run.sh test` runs both the C++ and Python unit tests. Training and HPO
+accept the configuration options described by `bash run.sh help`.
 HPO runs three seeds per trial, with 500,000 steps per seed.
 Each completed training run saves its DQN policy weights as `<run-index>_model.pth`
 inside the same timestamped `logs/` folder as its training metrics CSV.
+
+Watch a saved policy play from the repository root with Git Bash:
+
+```bash
+bash run.sh watch logs/<training-log-folder>
+```
+
+By default, this selects the checkpoint with the highest run index. To choose
+another model in the same folder, pass `--model <checkpoint-file>`. Close the
+game window to stop playback.
 
 Directory Structure
 text
@@ -168,10 +179,11 @@ GEORGE/
 │   ├── core/                  # Core Tetris logic (Board, Game, Tetromino)
 │   ├── rl/                    # RL wrappers (RLEnv, MultiGame)
 │   └── shared.hpp
-├── python/                    # PyTorch DQN, replay buffer, and logger
+├── python/                    # PyTorch DQN, playback, replay buffer, and logger
 │   ├── DQN.py
 │   ├── replay_buffer.py
-│   └── training_loop.py
+│   ├── training_loop.py
+│   └── watch_model.py
 ├── src/
 │   ├── bindings.cpp           # pybind11 module bindings
 │   ├── core/                  # Engine implementations

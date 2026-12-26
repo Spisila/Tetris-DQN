@@ -226,6 +226,11 @@ void GameRenderer::drawLoop()
   EndDrawing();
 }
 
+bool GameRenderer::windowShouldClose() const
+{
+  return WindowShouldClose();
+}
+
 void GameRenderer::closeWindow()
 {
   CloseWindow();
