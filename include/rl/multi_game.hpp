@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <vector>
 
 #include <span>
@@ -33,9 +34,9 @@ private:
 
   std::vector<std::array<py::array_t<float>, ACTION_SPACE_SIZE>> look_ahead_cache;
 
-  bool running{false};
+  std::atomic_bool running{false};
 
-  static std::size_t getThreadCount();
+  static std::size_t getThreadCount(size_t game_count);
   static std::vector<RLEnv> createGames(size_t count,
                                         float survival_weight,
                                         float quadratic_weight,

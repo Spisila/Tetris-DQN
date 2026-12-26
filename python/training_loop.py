@@ -252,6 +252,9 @@ def train(
         for game in games_to_reset :
             games.resetThis(game)
 
+    model_path = os.path.join(run.directory, f"{run.log_count}_model.pth")
+    torch.save(model.state_dict(), model_path)
+
 
 
 print("End")

@@ -3,6 +3,7 @@
 GameRenderer::GameRenderer(Game &_game) : game(_game)
 {
 }
+
 Color GameRenderer::pieceToColor(CellState piece)
 {
   switch (piece)
@@ -59,7 +60,7 @@ void GameRenderer::drawBoard(const Game &game)
   {
     for (int y = 0; y < cells[x].size(); y++)
     {
-      Color cell_color;
+
       CellType cell_type;
 
       if (y < 4)
@@ -73,7 +74,6 @@ void GameRenderer::drawBoard(const Game &game)
 
       if (board.isCellFilled(x, y))
       {
-        cell_color = pieceToColor(cells[x][y]);
         cell_type = pieceToCellType(cells[x][y]);
       }
 
@@ -226,6 +226,11 @@ void GameRenderer::drawLoop()
   EndDrawing();
 }
 
+void GameRenderer::closeWindow()
+{
+  CloseWindow();
+}
+
 void GameRenderer::drawClearCounts()
 {
   auto clears = game.getClearCounts();
@@ -247,11 +252,6 @@ void GameRenderer::drawScoreText()
 {
   DrawText(TextFormat("SCORE = %d", game.getScore()), SCREEN_WIDTH / 2 - 260, SCREEN_HEIGHT / 2 - 375, 30, WHITE);
   DrawText(TextFormat("HIGHSCORE = %d", game.getHighScore()), SCREEN_WIDTH / 2 - 260, SCREEN_HEIGHT / 2 - 400, 30, WHITE);
-}
-
-void GameRenderer::closeWindow()
-{
-  CloseWindow();
 }
 
 void GameRenderer::drawHoldedPiece()
@@ -276,39 +276,26 @@ char GameRenderer::pieceTypeToChar(PieceType piece)
   {
   case PieceType::I_PIECE_0:
     return 'I';
-    break;
 
   case PieceType::J_PIECE_0:
-
     return 'J';
-    break;
 
   case PieceType::L_PIECE_0:
     return 'L';
-    break;
 
   case PieceType::O_PIECE_0:
-
     return 'O';
-    break;
 
   case PieceType::S_PIECE_0:
-
     return 'S';
-    break;
 
   case PieceType::T_PIECE_0:
-
     return 'T';
-    break;
 
   case PieceType::Z_PIECE_0:
-
     return 'Z';
-    break;
 
   default:
     return '?';
-    break;
   }
 }

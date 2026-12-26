@@ -154,6 +154,8 @@ bash run.sh game
 
 Training and HPO accept the configuration options described by `bash run.sh help`.
 HPO runs three seeds per trial, with 500,000 steps per seed.
+Each completed training run saves its DQN policy weights as `<run-index>_model.pth`
+inside the same timestamped `logs/` folder as its training metrics CSV.
 
 Directory Structure
 text

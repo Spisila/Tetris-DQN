@@ -1,5 +1,6 @@
 
 #include <iostream>
+#include <algorithm>
 #include <pybind11/pybind11.h>
 
 namespace py = pybind11;
@@ -12,7 +13,7 @@ MultiGame::MultiGame(
     float quadratic_weight,
     float loss_weigth,
     int seed)
-    : barrier(getThreadCount()),
+    : barrier(getThreadCount(parallel_game_count)),
       games(createGames(parallel_game_count, survival_weight, quadratic_weight, loss_weigth, seed)),
       renderer(games[0].getGameEnv())
 {
@@ -28,24 +29,19 @@ MultiGame::MultiGame(
     states_cache.push_back(games[i].getGameState());
   }
 
-  unsigned int num_cores = std::thread::hardware_concurrency();
-
-  size_t active_threads = std::min(static_cast<size_t>(num_cores), GAME_AMOUNT);
-  size_t segment_size = GAME_AMOUNT / num_cores;
+  const size_t active_threads = getThreadCount(GAME_AMOUNT) - 1;
+  const size_t segment_size = GAME_AMOUNT / active_threads;
+  const size_t extra_games = GAME_AMOUNT % active_threads;
 
   std::span<RLEnv> game_view{games};
+  size_t segment_start = 0;
 
-  for (size_t i = 0; i < active_threads; i++)
+  for (size_t i = 0; i < active_threads; ++i)
   {
+    const size_t current_segment_size = segment_size + (i < extra_games ? 1 : 0);
 
-    if (i == num_cores - 1)
-    {
-      segments.push_back(game_view.subspan(i * segment_size));
-    }
-    else
-    {
-      segments.push_back(game_view.subspan(i * segment_size, segment_size));
-    }
+    segments.push_back(game_view.subspan(segment_start, current_segment_size));
+    segment_start += current_segment_size;
 
     game_workers.push_back(std::thread(&MultiGame::threadLoop, this, i));
   }
@@ -54,7 +50,7 @@ MultiGame::MultiGame(
 MultiGame::~MultiGame()
 {
 
-  running = false;
+  running.store(false);
   barrier.arrive_and_wait();
 
   for (auto &worker : game_workers)
@@ -66,14 +62,14 @@ MultiGame::~MultiGame()
   }
 }
 
-std::size_t MultiGame::getThreadCount()
+std::size_t MultiGame::getThreadCount(size_t game_count)
 {
   auto cores = std::thread::hardware_concurrency();
   if (cores == 0)
   {
     throw std::runtime_error("Number of cores is 0");
   }
-  return (cores == 0 ? 1 : cores) + 1;
+  return std::min(static_cast<size_t>(cores), game_count) + 1;
 }
 
 std::vector<RLEnv> MultiGame::createGames(
@@ -93,7 +89,8 @@ std::vector<RLEnv> MultiGame::createGames(
 
   for (size_t i = 0; i < count; ++i)
   {
-    envs.emplace_back(i, survival_weight, quadratic_weight, loss_weigth, seed + i);
+    const int game_index = static_cast<int>(i);
+    envs.emplace_back(game_index, survival_weight, quadratic_weight, loss_weigth, seed + game_index);
   }
 
   return envs;
@@ -103,11 +100,11 @@ void MultiGame::threadLoop(size_t thread_segment_index)
 {
   auto thread_segment = segments[thread_segment_index];
 
-  while (running)
+  while (true)
   {
     barrier.arrive_and_wait();
 
-    if (!running)
+    if (!running.load())
     {
       break;
     }

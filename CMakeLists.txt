@@ -63,12 +63,18 @@ target_link_libraries(GEORGE PRIVATE raylib)
 include(GoogleTest)
 
 add_executable(GEORGE_TESTS
+    tests/test_main.cpp
     tests/board_test.cpp
     tests/game_test.cpp
+    tests/rl_env_test.cpp
+    tests/multi_game_test.cpp
+    src/rl/rl_env.cpp
+    src/rl/multi_game.cpp
+    src/core/game_renderer.cpp
     ${CORE_SOURCES}
 )
 
-target_link_libraries(GEORGE_TESTS PRIVATE raylib gtest_main)
+target_link_libraries(GEORGE_TESTS PRIVATE raylib gtest pybind11::embed)
 
 gtest_discover_tests(GEORGE_TESTS)
 

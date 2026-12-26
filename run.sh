@@ -107,6 +107,13 @@ require_python() {
     fi
 }
 
+prepare_python_runtime() {
+    require_python
+    local python_runtime_dir
+    python_runtime_dir="$("$PYTHON" -c 'import sys; print(sys.base_prefix)')"
+    export PATH="$python_runtime_dir:$PATH"
+}
+
 run_training() {
     build_target Tetris_AGENT
     cd "$ROOT_DIR"
@@ -144,6 +151,7 @@ case "$1" in
             usage >&2
             exit 2
         fi
+        prepare_python_runtime
         build_target GEORGE_TESTS
         ctest --test-dir "$BUILD_DIR" -C "$BUILD_CONFIG" --output-on-failure
         ;;
