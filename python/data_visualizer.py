@@ -4,12 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# parent_directory = Path("logs")
-# file_name = "training_metrics.csv"
-
-# csv_files = list(parent_directory.glob(f"**/{file_name}"))
-
-dir_path = Path("logs/neuron_comp")
+dir_path = Path("logs/2026-12-25_14-09-39")
 
 # Find only .csv files in the main folder
 csv_files = [item for item in dir_path.glob('*.csv') if item.is_file()]
@@ -45,20 +40,21 @@ if data_frames :
 
   combined["total_lines_smooth"] = combined["total_lines"].rolling(window=50, center=True).mean()
 
-  combined["lines_per_piece"] = combined["total_lines"].diff() / combined["pieces_placed"].diff()
-
-  combined["smooth_lines_per_piece"] = combined["lines_per_piece"].rolling(window=25, center=True).mean()
-
   sns.lineplot(data=combined, 
                x="steps", 
-               y="total_lines_smooth", 
+               y="rewards", 
                hue="Test"
               )
   
 
-  plt.title("Evolução Temporal por Categoria")
+  plt.title("Rweards")
   plt.xticks(rotation=45)
   plt.tight_layout()
+  figures_dir = Path(__file__).resolve().parents[1] / "docs" / "figures"
+  figures_dir.mkdir(parents=True, exist_ok=True)
+  output_path = figures_dir / "rewards.png"
+  plt.savefig(output_path, dpi=300, bbox_inches="tight")
+  print(f"Figure saved to {output_path}")
   plt.show()
 
 else :

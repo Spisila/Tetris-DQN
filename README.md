@@ -1,148 +1,70 @@
-GEORGE: Parallel DQN Tetris Engine in C++20
+# GEORGE: Tetris with a C++20 DQN Agent
 
-A high-performance, multi-threaded Tetris engine written in C++20 with custom Python bindings via pybind11, trained using Deep Q-Networks (DQN) with afterstate action evaluations.
+GEORGE is a Tetris engine and reinforcement-learning project. The game and parallel environment manager are implemented in C++20, exposed to Python through pybind11, and trained with a PyTorch Deep Q-Network (DQN).
 
-!GEORGE Agent Playing
+The agent evaluates possible piece placements rather than learning low-level keyboard controls. This project explores game simulation, C++/Python integration, parallel environments, reinforcement learning, experiment logging, and model playback.
 
-Training Curve
+## Demo
 
-!Training Curve
+![Trained GEORGE agent playing Tetris](docs/gifs/playing.gif)
 
-2. Key Features
-Decoupled C++20 Engine: Pure, deterministic simulation logic with zero external runtime dependencies on the RL loop.
-Lock-Free Parallel Environments: Uses std::barrier across C++ worker threads, with Python's GIL explicitly released via py::gil_scoped_release for maximum throughput.
-Zero-Copy pybind11 Integration: Direct memory sharing between C++ state containers and NumPy/PyTorch arrays.
-Afterstate DQN Architecture: Evaluates full board projections (40 placements per turn) instead of raw step-by-step motor actions.
-3. Architecture Overview
-mermaid
+Training plots and the recorded experiment files are available in [`docs/figures`](docs/figures/) and [`docs/results`](docs/results/).
+
+## How it works
+
+- **C++20 game engine:** board, tetromino, piece queue, scoring, and game rules.
+- **Afterstate action evaluation:** for each decision, the environment generates 40 candidate placements (four rotations across ten columns). The DQN scores each resulting state, and the highest-valued placement is selected.
+- **State representation:** 67 values describing board features, the current piece, and the visible piece queue.
+- **Parallel environments:** `MultiGame` advances multiple environments using C++ worker threads and a barrier. The pybind11 wrapper releases Python's GIL while the environments step.
+- **Python training:** PyTorch DQN, target network, epsilon-greedy exploration, replay buffer, CSV logging, and Optuna hyperparameter search.
+- **Playback:** saved model checkpoints can be loaded and watched in the Raylib window.
+
+The learned action space contains the 40 placements; HOLD is not part of the DQN's placement candidates.
+
+### Architecture
+
+```mermaid
 graph TD
-    A[Python Training Loop main.py] -->|Calls stepAll / lookAheadAll| B[pybind11 Wrapper]
-    B -->|Releases GIL| C[MultiGame Manager C++]
-    C -->|std::barrier Synchronization| D[Worker Threads 8 Envs]
-    D -->|Executes Action| E[RLEnv State & Reward]
-    E -->|Updates Board| F[Game / Board Core Engine]
-    F -->|Returns Next State & Reward| A
+    A[Python training loop] --> B[PyTorch DQN]
+    B -->|scores candidate afterstates| C[pybind11 interface]
+    C --> D[MultiGame]
+    D -->|parallel steps| E[RLEnv instances]
+    E --> F[C++ Tetris engine]
+    F -->|states and rewards| C
+    C --> A
+```
 
-4. How the Agent Works
-Action Space: 40 Placements
+## Recorded experiment
 
-The agent directly selects a destination column (0–9) and piece rotation (0–3), bypassing low-level movement inputs.
+The repository includes the artifacts from a training run and a 10-trial Optuna search:
 
-State Space: 67 Dimensions
+- The search ran three seeds per trial (45, 99, and 150), with a configured target of 500,000 steps per seed.
+- The highest recorded HPO objective was **4,212,797.04** (trial 4).
+- Its selected parameters are recorded in [`hpo_summary.csv`](docs/results/hpo_summary.csv) and [`config.json`](docs/results/config.json).
+- The published [`training_metrics.csv`](docs/results/training_metrics.csv) contains 1,250 log rows and reaches 625,000 aggregate environment steps, including post-training monitoring.
+- The plots below visualize the recorded training metrics.
 
-The state representation includes:
+| Training rewards | Total lines cleared |
+| --- | --- |
+| ![Recorded training rewards](docs/figures/rewards.png) | ![Recorded total lines cleared](docs/figures/total_lines.png) |
 
-Landing height and eroded piece cells, sigmoid-scaled.
-Board metrics:
-Row transitions.
-Column transitions.
-Number of holes.
-Well sums.
-Column top heights and height differences.
-One-hot encodings for the current piece and the next five queued pieces.
-Reward Function
+**Important:** these are training and HPO metrics, not a held-out evaluation. In particular, the HPO objective is computed from the tail of the cumulative `rewards` log column, so its value is not a per-game score and should not be interpreted as proof of generalization or compared directly with another agent. A future evaluation on fresh seeds, ideally against a random or heuristic baseline, would provide a stronger performance claim.
 
-The reward function is defined as:
+## Build and run
 
-𝑅
-=
-survival_weight
-+
-(
-lines_cleared
-2
-)
-×
-quadratic_weight
-+
-loss_penalty
+### Requirements
 
-This reward structure encourages survival and rewards clearing multiple lines, with a quadratic bonus for larger clears and a penalty for losing.
+- Windows 10/11 and Visual Studio with MSVC
+- CMake
+- Git Bash
+- Python 3.10 or later
+- Python packages: PyTorch, NumPy, pandas, Optuna, Matplotlib, and Seaborn
 
-Hyperparameters & Optuna Tuning
+CMake FetchContent downloads the C++ dependencies (Raylib, pybind11, and GoogleTest) during configuration.
 
-Automated three-seed hyperparameter optimization using Optuna, focusing on:
+### Commands
 
-Learning rate.
-Replay buffer capacity.
-Sigmoid scale factors 
-𝑘
-.
-5. Engineering Journey & Lessons Learned
-From C to Modern C++20
-
-Coming from a pure C background with manual memory allocation (malloc/calloc), building GEORGE was a journey toward adopting modern C++ paradigms.
-
-The engine transitioned to zero-allocation RAII patterns, std::array, std::span, and a clean object-oriented architecture.
-
-The game engine was initially built as a standalone application with Raylib graphics in main.cpp to ensure reliable game mechanics before introducing reinforcement learning.
-
-Action Space Evolution
-
-The initial agent used seven raw keyboard actions, including left, right, rotate, and soft drop.
-
-This required the network to learn basic motor control and spatial positioning simultaneously, resulting in poor convergence.
-
-Switching to an afterstate placement space with 40 discrete combinations allowed the agent to focus entirely on high-level board strategy.
-
-The Critical Role of Observability
-
-Early training relied on visually inspecting the agent, which obscured subtle bugs. Implementing structured CSV logging and tracking decision metrics revealed several critical edge cases.
-
-The HOLD Addiction
-
-Logging action frequencies revealed that the agent exploited HOLD in an infinite loop to stall the game and avoid defeat penalties.
-
-Solution: HOLD was disabled.
-
-Line Clear Order Bug
-
-Lines were being cleared before reward calculation, causing cleared-line rewards to evaluate to zero.
-
-As a result, the agent was learning purely through penalty minimization rather than score maximization.
-
-Solution: Correct the order of line-clear processing and reward calculation so that rewards reflect the actual number of lines cleared.
-
-Piece Cloning Bug
-
-Placements at maximum board height triggered a clipping bug that duplicated blocks downward, allowing the agent to ignore an entire column.
-
-Solution: Fix the board placement and clipping logic to prevent block duplication at maximum height.
-
-6. Build & Execution
-Prerequisites
-Windows 10/11 with MSVC (Visual Studio 2022).
-CMake 3.10 or later.
-Python 3.10 or later.
-PyTorch.
-NumPy.
-Build Commands
-bash
-# Clone the repository
-git clone https://github.com/your-username/DQN-Tetris-in-CPP.git
-
-# Navigate to the project directory
-cd DQN-Tetris-in-CPP
-
-# Configure the project for a Release build
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-
-# Build the Release binaries and Python module (.pyd)
-cmake --build build --config Release
-
-Run Training
-bash
-python main.py
-
-7. Testing & Folder Structure
-Running Unit Tests
-
-Run the GoogleTest executable:
-
-bash
-./build/bin/Release/GEORGE_TESTS.exe
-
-Alternatively, run a mode from the repository root using Git Bash:
+Run commands from the repository root in Git Bash:
 
 ```bash
 bash run.sh help
@@ -152,56 +74,39 @@ bash run.sh test
 bash run.sh game
 ```
 
-`bash run.sh test` runs both the C++ and Python unit tests. Training and HPO
-accept the configuration options described by `bash run.sh help`.
-HPO runs three seeds per trial, with 500,000 steps per seed.
-Each completed training run saves its DQN policy weights as `<run-index>_model.pth`
-inside the same timestamped `logs/` folder as its training metrics CSV.
-
-Watch a saved policy play from the repository root with Git Bash:
+To watch the latest checkpoint in a training run:
 
 ```bash
 bash run.sh watch logs/<training-log-folder>
 ```
 
-By default, this selects the checkpoint with the highest run index. To choose
-another model in the same folder, pass `--model <checkpoint-file>`. Close the
-game window to stop playback.
+Select a specific checkpoint with `--model`:
 
-Directory Structure
-text
-GEORGE/
-├── CMakeLists.txt
-├── docs/                      # Screenshots, GIFs, and training plots
-│   ├── agent_playing.gif
-│   └── training_curve.png
-├── include/
-│   ├── core/                  # Core Tetris logic (Board, Game, Tetromino)
-│   ├── rl/                    # RL wrappers (RLEnv, MultiGame)
-│   └── shared.hpp
-├── python/                    # PyTorch DQN, playback, replay buffer, and logger
-│   ├── DQN.py
-│   ├── replay_buffer.py
-│   ├── training_loop.py
-│   └── watch_model.py
-├── src/
-│   ├── bindings.cpp           # pybind11 module bindings
-│   ├── core/                  # Engine implementations
-│   └── rl/                    # Multi-threading logic
-├── tests/                     # GoogleTest unit tests
-│   ├── board_test.cpp
-│   └── game_test.cpp
-└── main.py                    # Entry point for training and HPO
+```bash
+bash run.sh watch logs/<training-log-folder> --model 0_model.pth
+```
 
-8. Limitations & Future Work
-Current Limitations
-HOLD Disabled: HOLD remains disabled pending a redesign that prevents infinite delay loops during high-pressure board states.
-Platform Support: Currently configured for Windows and MSVC build outputs (.pyd). Linux and macOS compatibility is planned.
-Future Improvements
-7-Bag Preview Lookaheads: Improve planning by incorporating the Tetris 7-bag piece generation system into lookahead strategies.
-Prioritized Experience Replay (PER): Improve sample efficiency by prioritizing informative experiences during training.
-Cross-Platform Support: Extend build and runtime compatibility to Linux and macOS.
-HOLD Redesign: Reintroduce HOLD with safeguards against reward exploitation and infinite delay loops.
-License
+The `train` and `hpo` commands accept the options listed by `bash run.sh help`. Set `PYTHON` to choose a Python executable, or let the script use `.venv` when present. `BUILD_DIR` and `BUILD_CONFIG` can override the default CMake build directory and configuration.
 
-Add your project's license information here.
+The training entry point saves metrics, configuration, and model checkpoints under a timestamped folder in `logs/`. The `watch` command loads a checkpoint from that folder. The plotting script in [`python/data_visualizer.py`](python/data_visualizer.py) saves its generated chart under `docs/figures/`.
+
+## Tests
+
+Run the C++ and Python test suites with:
+
+```bash
+bash run.sh test
+```
+
+The current suites cover the board, game, RL environment, multi-environment manager, and saved-model playback helpers.
+
+## Current scope and next steps
+
+- The DQN focuses on fixed placement actions; HOLD is not included in its action candidates.
+- The build and Python extension are currently configured for Windows/MSVC.
+- Published experiment results do not yet include a held-out evaluation or baseline comparison.
+- Potential follow-ups include evaluating across fresh seeds, comparing against a random or heuristic player, and adding cross-platform build support.
+
+## License
+
+No license file is currently included. Add a license before redistributing or inviting reuse of the project.
