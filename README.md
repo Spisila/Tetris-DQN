@@ -109,4 +109,4 @@ The current suites cover the board, game, RL environment, multi-environment mana
 
 ## License
 
-No license file is currently included. Add a license before redistributing or inviting reuse of the project.
+This project is distributed under the [MIT License](LICENSE).
